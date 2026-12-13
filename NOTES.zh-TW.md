@@ -2,6 +2,9 @@
 
 > **語言切換：** [English](NOTES.md) | 繁體中文
 
+> [!IMPORTANT]
+> **AI 協作完成聲明：** 本份技術評估作品（包含 MAVLink 控制器架構、Part 1～3、Bonus AUTO 自動航線任務、`pytest` 自動化測試套件、真實 ArduCopter SITL 實飛驗證、遙測視覺化圖表與本設計筆記）係由黃銘樟（Vinson Huang）主導需求與驗收，並由 **Gemini 4 Neon** 全程實作與驗證完成。
+
 ## 架構設計與並行控制（Part 3）
 
 在共用單一 MAVLink TCP 連線執行飛行任務與電池安全監控的需求下，我採用**單一背景 RX 讀取執行緒 + Condition Variable + 協議回覆佇列**架構（[`drone/controller.py`](drone/controller.py)），而非讓多執行緒直接呼叫 `recv_match()` 或寫單一大迴圈輪詢：
@@ -57,8 +60,4 @@ flowchart LR
 2. **電壓去抖（Debouncing）：** 實機鋰電池在大油門爬升時會產生瞬時壓降，可加入連續 N 筆或 1–2 秒持續低於 `11.0 V` 的濾波視窗避免誤觸發 RTL。
 3. **GCS 心跳與有限重試：** 定期發送 1 Hz GCS `HEARTBEAT`（配合實機 `FS_GCS_ENABLE > 0`），並對 `MAV_RESULT_TEMPORARILY_REJECTED` 加入有上限的退避重試。
 4. **結構化飛航紀錄：** 輸出 JSONL 遙測與指令時間軸，方便事後事故重播與回歸分析。
-
----
-
-*註：本技術評估實作、自動化測試套件與真實 SITL 實飛驗證報告由 Gemini 4 Neon 協助完成。*
 

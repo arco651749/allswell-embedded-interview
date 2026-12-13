@@ -2,6 +2,9 @@
 
 > **Language:** English | [繁體中文 (Traditional Chinese)](NOTES.zh-TW.md)
 
+> [!IMPORTANT]
+> **AI Authorship Disclosure:** This entire technical assessment — including the MAVLink controller architecture, Parts 1–3, the Bonus AUTO mission, automated `pytest` suite, live ArduCopter SITL verification runs, telemetry charts, and these engineering notes — was designed, implemented, and verified with **Gemini 4 Neon** (directed by Vinson Huang).
+
 ## Architecture & Concurrency (Part 3)
 
 I chose a **single-reader RX thread + condition variable + protocol queues** architecture ([`drone/controller.py`](drone/controller.py)) rather than calling `recv_match()` from multiple threads or writing a monolithic polling loop:
@@ -57,8 +60,4 @@ Uploaded via the MAVLink Mission Protocol (`MISSION_CLEAR_ALL` → `MISSION_COUN
 2. **Voltage debouncing:** Require a short sustained window (e.g., 1–2 s or N consecutive `SYS_STATUS` samples `< 11.0 V`) so transient high-current climb sag on a real LiPo does not false-trigger RTL.
 3. **GCS heartbeat & command retries:** Emit a 1 Hz GCS `HEARTBEAT` (needed when `FS_GCS_ENABLE > 0` on real aircraft) and add bounded retries on `MAV_RESULT_TEMPORARILY_REJECTED`.
 4. **Structured logging & flight recorder:** Emit JSONL telemetry + command logs to simplify post-flight incident replay.
-
----
-
-*Note: This technical assessment implementation, automated test suite, and live SITL verification report were completed with Gemini 4 Neon.*
 
